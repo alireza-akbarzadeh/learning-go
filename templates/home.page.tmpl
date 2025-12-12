@@ -1,0 +1,11 @@
+{{template "base" .}}
+
+{{define "content" }}
+<div>
+    <h1 class="text-3xl font-bold underline">
+        this is the home page</h1>
+        <p> this is a test</p>
+         <p class="text-rose-400 text-xl"> this is a test {{index .StringMap "test"}}
+</p>
+ </div>
+{{end}}
