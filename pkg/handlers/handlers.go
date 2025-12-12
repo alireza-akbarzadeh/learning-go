@@ -30,15 +30,25 @@ func NewHandlers(r *Repository) {
 
 // Home handles requests to the root endpoint.
 func (repo *Repository) Home(w http.ResponseWriter, r *http.Request) {
-	stringMap := make(map[string]string)
-	stringMap["test"] = "Hello, again."
+	remoteIP := r.RemoteAddr
+	repo.App.Session.Put(r.Context(), "remote_ip", remoteIP)
 
-	render.Template(w, "home.page.tmpl", &models.TemplateData{StringMap: stringMap})
+	render.Template(w, "home.page.tmpl", &models.TemplateData{})
 }
 
 // About handles requests to the /about endpoint.
 func (repo *Repository) About(w http.ResponseWriter, r *http.Request) {
 	stringMap := make(map[string]string)
+
 	stringMap["test"] = "Hello, again."
-	render.Template(w, "about.page.tmpl", &models.TemplateData{StringMap: stringMap})
+
+	// Get the IP stored in session (set in Home handler)
+	remoteIP := repo.App.Session.GetString(r.Context(), "remote_ip")
+
+	// Add to template data
+	stringMap["remote_ip"] = remoteIP
+
+	render.Template(w, "about.page.tmpl", &models.TemplateData{
+		StringMap: stringMap,
+	})
 }

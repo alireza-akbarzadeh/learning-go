@@ -5,14 +5,29 @@ import (
 	"fmt"
 	"log"
 	"net/http"
+	"time"
 
+	"github.com/alexedwards/scs/v2"
 	"github.com/alireza-akbarzadeh/learn-go/pkg/config"
 	"github.com/alireza-akbarzadeh/learn-go/pkg/handlers"
 	"github.com/alireza-akbarzadeh/learn-go/pkg/render"
 )
 
+var app config.AppConfig
+var session *scs.SessionManager
+
 func main() {
-	var app config.AppConfig
+	// change this true
+	app.InProduction = false
+
+	session = scs.New()
+	session.Lifetime = 24 * time.Hour
+	session.Cookie.Persist = true
+	session.Cookie.SameSite = http.SameSiteLaxMode
+	session.Cookie.Secure = app.InProduction
+
+	app.Session = session
+
 	tmpl, err := render.CreateTemplateCache()
 	if err != nil {
 		log.Fatalf("cannot create template cache: %v", err)
@@ -30,7 +45,6 @@ func main() {
 	addr := fmt.Sprintf(":%d", *port)
 	log.Printf("🚀 Server starting on http://localhost%s\n", addr)
 
-	// err = http.ListenAndServe(addr, nil)
 	srv := &http.Server{
 		Addr:    addr,
 		Handler: routes(&app),
